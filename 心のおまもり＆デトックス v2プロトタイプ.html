@@ -1,0 +1,1718 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF7F0" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="心のおまもり" />
+    <link rel="icon" href="data:," />
+    <title>心のおまもり＆デトックス v2プロトタイプ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #FAF7F0;
+        --bg-outside: #EFE9DB;
+        --card: #FFFFFF;
+        --card-soft: #F3EFE3;
+        --ink: #3C473A;
+        --ink-soft: #6B7768;
+        --sage: #608064;
+        --sage-dark: #47634C;
+        --sage-soft: #E2EBDF;
+        --sage-pale: #EFF4EC;
+        --line: #E4DCC9;
+        --amber: #B08D4C;
+        --amber-soft: #F6ECD4;
+        --gray-moya: #9AA096;
+        --danger: #B05B4C;
+        --shadow: 0 2px 10px rgba(96, 128, 100, 0.10);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #232A22;
+          --bg-outside: #171C16;
+          --card: #2D362C;
+          --card-soft: #333D31;
+          --ink: #EDF2E8;
+          --ink-soft: #B3C0AC;
+          --sage: #9DBEA3;
+          --sage-dark: #C2DCC7;
+          --sage-soft: #3A4A3A;
+          --sage-pale: #313D30;
+          --line: #46523F;
+          --amber: #D9B978;
+          --amber-soft: #4A4130;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background: var(--bg-outside);
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 1.8;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        max-width: 100%;
+      }
+      img, svg { max-width: 100%; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
+      button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+      button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--sage); outline-offset: 2px; }
+      textarea, input[type="text"] { font-family: inherit; }
+
+      .app {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        background: var(--bg);
+        min-height: 100dvh;
+        position: relative;
+        box-shadow: 0 0 40px rgba(60, 71, 58, 0.10);
+        /* タブバー（約68px）＋セーフエリア＋余裕分を確保し、最後のボタンが隠れないように */
+        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+        overflow-x: hidden;
+      }
+
+      /* ---------- ヘッダー ---------- */
+      .app-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 20px 6px;
+      }
+      .app-head .leaf-badge {
+        width: 46px; height: 46px; flex: 0 0 auto;
+        background: var(--sage-soft);
+        border-radius: 50% 50% 50% 6px;
+        display: flex; align-items: center; justify-content: center;
+        transform: rotate(-4deg);
+      }
+      .app-head h1 { font-size: 1.15rem; font-weight: 900; margin: 0; letter-spacing: 0.02em; }
+      .app-head p { margin: 2px 0 0; font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; }
+
+      /* ---------- TOPタイトルブロック（おまもりタブのみ） ---------- */
+      /* 英字サブタイトルと一言は、表紙表示のときだけ出す */
+      .app-head-en, .app-head-tagline { display: none; }
+      .app.is-omamori .app-head {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 0;
+        padding: 56px 24px 36px;
+      }
+      .app.is-omamori .app-head .leaf-badge {
+        width: 54px; height: 54px;
+        margin-bottom: 20px;
+      }
+      .app.is-omamori .app-head .leaf-badge svg { width: 29px; height: 29px; }
+      .app.is-omamori .app-head-text {
+        display: flex; flex-direction: column; align-items: center;
+      }
+      .app.is-omamori .app-head h1 {
+        font-size: clamp(1.32rem, 6.6vw, 1.58rem); line-height: 1.55; letter-spacing: 0.03em;
+      }
+      .app.is-omamori .app-head-en {
+        display: block;
+        margin: 14px 0 0;
+        font-size: 0.68rem; font-weight: 700; line-height: 1.6;
+        letter-spacing: 0.38em; text-indent: 0.38em;
+        color: var(--sage);
+      }
+      .app.is-omamori .app-head-tagline {
+        display: block;
+        margin: 20px 0 0;
+        font-size: 0.97rem; font-weight: 500; line-height: 1.9;
+        color: var(--ink-soft);
+      }
+      .app.is-omamori .app-head #todayLabel { margin: 16px 0 0; font-size: 0.78rem; }
+
+      main { padding: 10px 16px 8px; }
+      .panel { display: none; }
+      .panel.active { display: block; }
+
+      .lead { font-size: 1rem; line-height: 1.9; color: var(--ink-soft); margin: 6px 2px 16px; font-weight: 500; overflow-wrap: break-word; }
+      .lead strong { color: var(--ink); }
+
+      /* ---------- カード ---------- */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px 18px;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      .card .deco-leaf {
+        position: absolute; right: -10px; top: -10px;
+        opacity: 0.10; pointer-events: none;
+      }
+      .card h2 { font-size: 1.08rem; font-weight: 900; margin: 0 0 8px; line-height: 1.6; }
+      .card h3 { font-size: 1rem; font-weight: 900; margin: 0 0 6px; line-height: 1.6; }
+      .card p { overflow-wrap: break-word; }
+
+      /* ---------- おまもり ---------- */
+      .omamori-card { text-align: center; padding: 30px 22px 24px; }
+      .omamori-date { font-size: 0.8rem; font-weight: 700; color: var(--sage-dark); letter-spacing: 0.08em; }
+      .omamori-word {
+        font-size: 1.28rem; font-weight: 900; line-height: 1.85;
+        margin: 18px 0 8px; text-wrap: balance;
+      }
+      .omamori-sub { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.85; margin: 0 0 18px; }
+      /* ---------- おまもりガチャ ---------- */
+      .gacha-intro { font-size: 0.95rem; color: var(--ink-soft); line-height: 1.85; margin: 0 0 18px; font-weight: 500; }
+      .gacha-machine { width: 168px; margin: 14px auto 20px; }
+      .gacha-dome {
+        position: relative; width: 168px; height: 112px; overflow: hidden;
+        background: var(--sage-pale); border: 2px solid var(--line); border-bottom: none;
+        border-radius: 84px 84px 6px 6px;
+      }
+      .gacha-ball { position: absolute; width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.75); }
+      .gacha-ball::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2.5px; background: rgba(255,255,255,0.75); transform: translateY(-50%); }
+      .gacha-base {
+        background: var(--sage); border-radius: 0 0 18px 18px;
+        padding: 12px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      }
+      .gacha-knob {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--card); border: 3px solid var(--sage-dark);
+        display: flex; align-items: center; justify-content: center;
+        color: var(--sage-dark); font-weight: 900; font-size: 1.15rem; line-height: 1;
+      }
+      .gacha-slot { width: 74px; height: 26px; border-radius: 999px; background: rgba(0,0,0,0.22); box-shadow: inset 0 2px 5px rgba(0,0,0,0.35); }
+      .gacha-machine.spinning .gacha-dome { animation: gachaShake 0.14s ease-in-out infinite alternate; }
+      .gacha-machine.spinning .gacha-ball { animation: gachaBounce 0.38s ease-in-out infinite alternate; }
+      .gacha-machine.spinning .gacha-knob { animation: gachaKnob 0.55s linear infinite; }
+      @keyframes gachaShake { from { transform: translateX(-2.5px) rotate(-1deg); } to { transform: translateX(2.5px) rotate(1deg); } }
+      @keyframes gachaBounce { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(-9px) rotate(24deg); } }
+      @keyframes gachaKnob { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .gacha-machine.spinning .gacha-dome, .gacha-machine.spinning .gacha-ball, .gacha-machine.spinning .gacha-knob { animation: none; }
+      }
+      .gacha-result-pop { animation: gachaPop 0.45s ease; }
+      @keyframes gachaPop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+      @media (prefers-reduced-motion: reduce) { .gacha-result-pop { animation: none; } }
+      .leaf-divider { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 4px 0 14px; color: var(--sage); }
+      .leaf-divider::before, .leaf-divider::after {
+        content: ""; height: 1px; width: 56px; background: var(--line);
+      }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: none; border-radius: 999px;
+        padding: 14px 24px; min-height: 52px;
+        font-size: 1rem; font-weight: 900; line-height: 1.5;
+        background: var(--sage); color: #fff;
+        transition: transform 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+      }
+      .btn:active { transform: scale(0.97); }
+      /* 主要ボタンは横幅いっぱい・親指の届く下寄せに */
+      .omamori-card .btn, .detox-start .btn, .detox-phrase .btn { width: 100%; }
+      .card .btn.wide { min-height: 56px; font-size: 1.02rem; }
+      .btn.sub {
+        background: var(--sage-soft); color: var(--sage-dark);
+      }
+      @media (prefers-color-scheme: dark) { .btn.sub { color: var(--ink); } }
+      .btn.ghost {
+        background: transparent; color: var(--ink-soft);
+        border: 1.5px solid var(--line);
+      }
+      .btn.saved { background: var(--sage-soft); color: var(--sage-dark); }
+      .btn:disabled { opacity: 0.45; cursor: default; }
+      .btn.wide { width: 100%; }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .btn-row .btn { flex: 1 1 140px; min-height: 52px; }
+      @media (max-width: 380px) { .btn-row .btn { flex-basis: 100%; } }
+
+      .mini-note { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.85; margin: 12px 2px 0; }
+
+      /* ---------- デトックス ---------- */
+      .detox-start { text-align: center; padding: 30px 22px; }
+      .detox-start .big { font-size: 1.2rem; font-weight: 900; line-height: 1.85; margin: 0 0 6px; }
+      .detox-start .small { font-size: 0.98rem; color: var(--ink-soft); line-height: 1.9; margin: 0 0 20px; }
+      .sound-row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 0 2px 10px; }
+      .sound-toggle {
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1.5px solid var(--line); border-radius: 999px;
+        background: var(--card); color: var(--ink-soft);
+        box-shadow: var(--shadow);
+        padding: 9px 14px; font-size: 0.86rem; font-weight: 900; line-height: 1.4;
+      }
+      .sound-toggle:active { transform: scale(0.97); }
+      .step-label {
+        display: inline-block; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.12em;
+        background: var(--sage-soft); color: var(--sage-dark);
+        border-radius: 999px; padding: 4px 12px; margin-bottom: 12px;
+      }
+      @media (prefers-color-scheme: dark) { .step-label { color: var(--ink); } }
+
+      .breath-wrap { text-align: center; padding: 26px 18px 22px; }
+      .breath-stage { height: 230px; display: flex; align-items: center; justify-content: center; }
+      .breath-circle {
+        width: 150px; height: 150px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #A8C3AC, var(--sage));
+        box-shadow: 0 0 0 14px var(--sage-pale), 0 10px 30px rgba(96,128,100,0.25);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-weight: 900; font-size: 1.05rem;
+        transform: scale(0.72);
+        transition: transform 4s ease-in-out;
+        will-change: transform;
+      }
+      .breath-circle.in { transform: scale(1.12); }
+      body.reduced-motion .breath-circle { transition-duration: 4s; }
+      body.reduced-motion .breath-circle.in { transform: scale(0.92); }
+      .breath-guide { font-size: 1rem; font-weight: 900; min-height: 1.6em; margin: 4px 0 2px; }
+      .breath-count { font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; min-height: 1.4em; margin: 0 0 14px; }
+      .dots { display: flex; gap: 7px; justify-content: center; margin: 0 0 16px; }
+      .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+      .dots span.done { background: var(--sage); }
+
+      .shutter-stage {
+        position: relative; height: 250px; border-radius: 14px; overflow: hidden;
+        background: linear-gradient(180deg, #F4F1E8, #ECE8DB);
+        border: 1px solid var(--line);
+        touch-action: none; user-select: none; -webkit-user-select: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .shutter-stage { background: linear-gradient(180deg, #39402F, #2C332A); }
+      }
+      .moya-layer { position: absolute; inset: 0; transition: opacity 0.8s ease; }
+      .moya-blob {
+        position: absolute; border-radius: 50%;
+        background: var(--gray-moya); filter: blur(16px); opacity: 0.55;
+        animation: moyaFloat 5s ease-in-out infinite alternate;
+      }
+      @keyframes moyaFloat {
+        from { transform: translate(0, 0) scale(1); }
+        to { transform: translate(10px, -12px) scale(1.12); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .moya-blob { animation: none; }
+      }
+      .moya-label {
+        position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+        font-weight: 900; color: #5C665C; font-size: 0.95rem; white-space: nowrap;
+        text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+      }
+      @media (prefers-color-scheme: dark) { .moya-label { color: #C9D2C4; text-shadow: none; } }
+      .shutter-panel {
+        position: absolute; left: 0; right: 0; top: 0; height: 18%;
+        background:
+          repeating-linear-gradient(180deg, #7E927F 0 16px, #6B826E 16px 19px, #93A894 19px 32px, #6B826E 32px 35px);
+        border-bottom: 4px solid #54685A;
+        box-shadow: 0 8px 18px rgba(60, 71, 58, 0.25);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .shutter-handle {
+        transform: translateY(50%);
+        background: var(--card); color: var(--sage-dark);
+        border: 1.5px solid var(--sage);
+        font-size: 0.88rem; font-weight: 900;
+        border-radius: 999px; padding: 12px 18px; min-height: 44px;
+        display: inline-flex; align-items: center;
+        box-shadow: var(--shadow); white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .shutter-handle { color: var(--ink); } }
+      .shutter-msg { text-align: center; font-weight: 900; min-height: 1.6em; margin: 12px 0 4px; }
+
+      .detox-phrase { text-align: center; padding: 30px 22px 24px; }
+      .detox-phrase .word { font-size: 1.22rem; font-weight: 900; line-height: 1.85; margin: 10px 0 14px; text-wrap: balance; }
+      .detox-phrase .close-line {
+        background: var(--sage-pale); border-radius: 12px;
+        padding: 14px; font-weight: 900; line-height: 1.8; font-size: 0.95rem;
+        margin: 0 0 18px;
+      }
+
+      /* ---------- ワーク ---------- */
+      .step-head { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+      .step-num {
+        width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%;
+        background: var(--sage); color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 0.9rem;
+      }
+      .step-head h2 { margin: 0; }
+      textarea, input[type="text"] {
+        width: 100%; max-width: 100%; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--bg); color: var(--ink);
+        /* 16px以上で iPhone の自動ズームを防止 */
+        padding: 14px 16px; font-size: 16px; line-height: 1.8;
+        resize: vertical;
+      }
+      textarea:focus, input[type="text"]:focus { outline: 2px solid var(--sage); outline-offset: 1px; border-color: transparent; }
+      .classify-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+      .sentence-row {
+        display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+        background: var(--card-soft); border-radius: 12px; padding: 12px;
+      }
+      .sentence-row p { flex: 1 1 150px; min-width: 0; margin: 4px 0; font-size: 1rem; line-height: 1.75; font-weight: 500; overflow-wrap: break-word; }
+      .chip {
+        flex: 0 0 auto; margin-left: auto; border: 2px solid transparent; border-radius: 999px;
+        padding: 12px 18px; min-height: 48px; min-width: 84px;
+        font-size: 0.88rem; font-weight: 900; line-height: 1.4; text-align: center;
+        white-space: pre-line;
+        transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        box-shadow: 0 2px 6px rgba(60,71,58,0.14);
+      }
+      .chip:active { transform: scale(0.94); }
+      .chip.fact { background: var(--sage-dark); color: #fff; border-color: var(--sage-dark); }
+      .chip.unsure { background: #EFDFAE; color: #7A5A12; border: 2px dashed #9A7420; }
+      @media (prefers-color-scheme: dark) { .chip.unsure { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); } }
+      @media (prefers-color-scheme: dark) { .chip.unsure { color: var(--amber); } }
+      .legend { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      .legend span { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); line-height: 1.7; }
+
+      /* ---------- 記録 ---------- */
+      .meter-big { text-align: center; margin: 8px 0 4px; }
+      .meter-big .num { font-size: 4rem; font-weight: 900; color: var(--sage-dark); line-height: 1; }
+      .meter-big .unit { font-size: 1.6rem; font-weight: 900; color: var(--sage-dark); }
+      .meter-q { text-align: center; font-weight: 900; font-size: 1.05rem; line-height: 1.8; margin: 0 0 4px; }
+      input[type="range"] {
+        width: 100%; max-width: 100%; accent-color: var(--sage);
+        height: 56px; min-height: 56px; margin: 4px 0; cursor: pointer;
+        -webkit-appearance: none; appearance: none; background: transparent; touch-action: pan-y;
+      }
+      input[type="range"]::-webkit-slider-runnable-track { height: 12px; border-radius: 999px; background: var(--sage-soft); }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 34px; height: 34px; margin-top: -11px; border-radius: 50%;
+        background: var(--sage-dark); border: 4px solid #fff;
+        box-shadow: 0 2px 10px rgba(60,71,58,0.35);
+      }
+      input[type="range"]::-moz-range-track { height: 12px; border-radius: 999px; background: var(--sage-soft); }
+      input[type="range"]::-moz-range-thumb {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--sage-dark); border: 4px solid #fff;
+        box-shadow: 0 2px 10px rgba(60,71,58,0.35);
+      }
+      .range-marks { display: flex; justify-content: space-between; gap: 6px; font-size: 0.82rem; color: var(--ink-soft); font-weight: 700; margin-top: 0; }
+      .compare {
+        text-align: center; font-weight: 900; font-size: 1rem;
+        background: var(--sage-pale); border-radius: 12px; padding: 12px; margin: 12px 0 4px; line-height: 1.7;
+      }
+      .compare .down { color: var(--sage-dark); }
+      .chart-wrap { margin-top: 6px; }
+      .chart-wrap svg { width: 100%; height: auto; display: block; }
+      .empty { text-align: center; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.9; padding: 16px 6px; font-weight: 500; }
+
+      .history-item {
+        border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px; margin-bottom: 10px; background: var(--card);
+        width: 100%; min-height: 52px; text-align: left; color: var(--ink);
+      }
+      button.history-item { font-family: inherit; }
+      .history-item .date { font-size: 0.75rem; font-weight: 900; color: var(--sage-dark); letter-spacing: 0.04em; }
+      .history-item .preview { font-size: 0.9rem; font-weight: 700; line-height: 1.6; margin-top: 3px;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .history-detail { display: none; margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+      .history-item.open .history-detail { display: block; }
+      .history-detail .s-line { font-size: 0.85rem; line-height: 1.6; margin: 0 0 6px; font-weight: 500; }
+      .tag {
+        display: inline-block; font-size: 0.68rem; font-weight: 900; border-radius: 999px;
+        padding: 2px 9px; margin-right: 6px; vertical-align: 2px;
+      }
+      .tag.fact { background: var(--sage-soft); color: var(--sage-dark); }
+      .tag.unsure { background: var(--amber-soft); color: var(--amber); }
+      @media (prefers-color-scheme: dark) { .tag.fact { color: var(--ink); } }
+      .history-detail .rule-box {
+        background: var(--sage-pale); border-radius: 10px; padding: 10px 12px;
+        font-size: 0.88rem; font-weight: 900; line-height: 1.7; margin-top: 8px;
+      }
+      .history-detail .rule-box small { display: block; font-size: 0.7rem; color: var(--ink-soft); font-weight: 900; letter-spacing: 0.08em; margin-bottom: 2px; }
+
+      /* ---------- メモ ---------- */
+      .fav-item, .rule-item {
+        display: flex; gap: 8px; align-items: flex-start;
+        background: var(--card-soft); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+      }
+      .fav-item p, .rule-item p { flex: 1; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.8; font-weight: 700; overflow-wrap: break-word; }
+      .rule-item .from { display: block; font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; margin-top: 3px; }
+      .del-btn {
+        flex: 0 0 auto; width: 44px; height: 44px; min-height: 44px; min-width: 44px;
+        border: none; border-radius: 50%; background: transparent;
+        color: var(--ink-soft); font-size: 1.2rem; line-height: 1;
+      }
+      .del-btn:active { background: var(--line); }
+      .save-state { font-size: 0.75rem; color: var(--sage-dark); font-weight: 900; min-height: 1.3em; text-align: right; margin-top: 6px; }
+
+      /* ---------- タブバー ---------- */
+      .tabbar {
+        position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: min(480px, 100%); max-width: 100vw;
+        background: var(--card);
+        border-top: 1px solid var(--line);
+        display: flex; z-index: 50;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        box-shadow: 0 -4px 18px rgba(60, 71, 58, 0.07);
+      }
+      .tabbar button {
+        flex: 1 1 0; min-width: 0; border: none; background: transparent;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        padding: 10px 2px 10px; min-height: 64px;
+        color: var(--ink-soft); font-size: 0.72rem; font-weight: 900; line-height: 1.3;
+      }
+      .tabbar button svg { width: 24px; height: 24px; }
+      .tabbar button.active { color: var(--sage-dark); }
+      .tabbar button.active .tab-ico { background: var(--sage-soft); }
+      .tab-ico { border-radius: 999px; padding: 3px 12px; display: flex; }
+
+      /* ---------- トースト ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(16px);
+        background: var(--sage-dark); color: #fff; font-weight: 900; font-size: 0.88rem;
+        padding: 12px 20px; border-radius: 999px; box-shadow: 0 8px 24px rgba(60,71,58,0.3);
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 60; width: max-content; max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* ---------- スマホ：主要ボタンをファーストビューに収める ---------- */
+      @media (max-width: 560px) {
+        .app-head { padding: 10px 16px 2px; gap: 10px; }
+        .app-head .leaf-badge { width: 38px; height: 38px; }
+        .app-head .leaf-badge svg { width: 22px; height: 22px; }
+        .app-head h1 { font-size: 1.05rem; }
+        .app-head p { font-size: 0.75rem; margin-top: 0; line-height: 1.5; }
+        main { padding: 4px 12px 4px; }
+        .lead { font-size: 0.93rem; line-height: 1.65; margin: 4px 2px 10px; }
+        .card { padding: 14px 14px; margin-bottom: 10px; }
+        .card h2 { margin-bottom: 4px; }
+        .card .lead { margin-bottom: 8px !important; }
+        .mini-note { font-size: 0.84rem; line-height: 1.65; margin-top: 8px; }
+        .btn { min-height: 48px; padding: 10px 20px; }
+        .card .btn.wide { min-height: 50px; }
+        .btn-row .btn { min-height: 48px; }
+
+        /* おまもり：お気に入り＋下の「デトックスを開く」まで見える高さに */
+        .omamori-card { padding: 14px 16px 14px; }
+        .omamori-date { font-size: 0.75rem; }
+        .omamori-word { font-size: 1.16rem; line-height: 1.65; margin: 8px 0 4px; }
+        .leaf-divider { margin: 2px 0 6px; }
+        .omamori-sub { font-size: 0.88rem; line-height: 1.65; margin-bottom: 10px; }
+
+        #panel-omamori .card:not(.omamori-card) { padding-top: 10px; padding-bottom: 12px; }
+        #panel-omamori .card:not(.omamori-card) .lead { font-size: 0.9rem; line-height: 1.6; }
+
+        /* デトックス：開いてすぐ「今すぐ落ち着く」が見えるように */
+        .detox-start { padding: 16px 16px 14px; }
+        .detox-start .big { font-size: 1.12rem; line-height: 1.65; margin-bottom: 4px; }
+        .detox-start .small { font-size: 0.92rem; line-height: 1.65; margin-bottom: 12px; }
+        #detoxBegin { min-height: 50px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+        .detox-phrase { padding: 16px 16px 14px; }
+        .breath-wrap { padding: 16px 14px 14px; }
+        .breath-stage { height: 176px; }
+        .shutter-stage { height: 210px; }
+
+        /* ワーク：入力欄を詰めて「保存する」を上に寄せる */
+        .step-head { margin-bottom: 4px; }
+        .step-num { width: 26px; height: 26px; font-size: 0.82rem; }
+        textarea, input[type="text"] { padding: 10px 12px; line-height: 1.65; }
+        #workText { height: 100px; min-height: 100px; }
+        #panel-work .card > div[style] { margin-top: 10px !important; }
+
+        /* 記録：「記録する」を上に寄せる */
+        .meter-q { font-size: 1rem; line-height: 1.6; margin-bottom: 2px; }
+        .meter-big { margin: 2px 0 0; }
+        .meter-big .num { font-size: 2.9rem; }
+        .meter-big .unit { font-size: 1.25rem; }
+        input[type="range"] { height: 48px; min-height: 48px; margin: 0; }
+        .range-marks { font-size: 0.78rem; }
+        #panel-record .card > div[style] { margin-top: 10px !important; }
+      }
+      @media (max-width: 560px) and (max-height: 740px) {
+        .app-head { padding-top: 8px; }
+        .lead { font-size: 0.9rem; line-height: 1.6; margin-bottom: 8px; }
+        .omamori-card { padding-top: 10px; padding-bottom: 10px; }
+        .omamori-word { font-size: 1.08rem; line-height: 1.6; margin-top: 6px; }
+        .card { padding-top: 10px; padding-bottom: 10px; }
+        #workText { height: 80px; min-height: 80px; }
+        .breath-stage { height: 148px; }
+        .meter-big .num { font-size: 2.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app is-omamori" id="appRoot">
+      <header class="app-head">
+        <div class="leaf-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#47634C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-1.2-7-4.6-7-9.5C5 6.5 8 3.5 19 3c.5 11-2.5 15.5-7 18Z"/><path d="M12 21c0-6 2-10 6-13"/></svg>
+        </div>
+        <div class="app-head-text">
+          <h1>心のおまもり＆デトックス</h1>
+          <p class="app-head-en" lang="en">YOUR LITTLE CHARM</p>
+          <p class="app-head-tagline">気持ちがモヤモヤするとき、ひとこと受け取ってね。</p>
+          <p id="todayLabel"></p>
+        </div>
+      </header>
+
+      <main>
+        <!-- ============ タブ1：おまもり ============ -->
+        <section class="panel active" id="panel-omamori" aria-label="今日のおまもり">
+          <div class="card omamori-card">
+            <svg class="deco-leaf" width="90" height="90" viewBox="0 0 24 24" fill="#608064" aria-hidden="true"><path d="M12 21c-4.5-1.2-7-4.6-7-9.5C5 6.5 8 3.5 19 3c.5 11-2.5 15.5-7 18Z"/></svg>
+            <!-- 回す前：ガチャだけ出す -->
+            <div id="gachaReady">
+              <div class="omamori-date">今日のおまもりガチャ</div>
+              <div class="gacha-machine" id="gachaMachine" aria-hidden="true">
+                <div class="gacha-dome">
+                  <span class="gacha-ball" style="left:12px; bottom:6px; background:#608064;"></span>
+                  <span class="gacha-ball" style="left:48px; bottom:2px; background:#D9B978; animation-delay:0.08s;"></span>
+                  <span class="gacha-ball" style="left:84px; bottom:8px; background:#9DBEA3; animation-delay:0.16s;"></span>
+                  <span class="gacha-ball" style="left:118px; bottom:3px; background:#B08D4C; animation-delay:0.05s;"></span>
+                  <span class="gacha-ball" style="left:32px; bottom:34px; background:#A8C3AC; animation-delay:0.12s;"></span>
+                  <span class="gacha-ball" style="left:70px; bottom:32px; background:#7E927F; animation-delay:0.2s;"></span>
+                  <span class="gacha-ball" style="left:104px; bottom:36px; background:#E2C98F; animation-delay:0.1s;"></span>
+                  <span class="gacha-ball" style="left:56px; bottom:62px; background:#608064; animation-delay:0.18s;"></span>
+                </div>
+                <div class="gacha-base">
+                  <span class="gacha-knob" aria-hidden="true">↻</span>
+                  <span class="gacha-slot" aria-hidden="true"></span>
+                </div>
+              </div>
+              <p class="gacha-intro">今日の言葉は、回してからのお楽しみ。<br />1日1回だけ回せるよ。</p>
+              <button class="btn wide" id="gachaBtn" type="button">ガチャを回す</button>
+            </div>
+            <!-- 回した後：その日の言葉を1つだけ出す -->
+            <div id="gachaResult" hidden>
+              <div class="omamori-date">今日のおまもり</div>
+              <p class="omamori-word" id="dailyWord"></p>
+              <div class="leaf-divider" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21c-4.5-1.2-7-4.6-7-9.5C5 6.5 8 3.5 19 3c.5 11-2.5 15.5-7 18Z"/></svg>
+              </div>
+              <p class="omamori-sub">今日のガチャはこれでおわり。<br />明日また回せるよ。心に残ったら、お気に入りに残しておいてね。</p>
+              <button class="btn sub" id="favBtn" type="button">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4Z"/></svg>
+                <span id="favBtnLabel">お気に入りに保存</span>
+              </button>
+            </div>
+          </div>
+          <div class="card" id="omamoriDetoxCard" hidden>
+            <h2>モヤモヤが強い日は</h2>
+            <p class="lead" style="margin:0 0 14px;">バッタリ会った直後とか、思い出して眠れないときは、下の「デトックス」から応急処置をどうぞ。深呼吸と心のシャッターで、少しだけ落ち着けるよ。</p>
+            <button class="btn wide" type="button" data-goto="detox">デトックスを開く</button>
+          </div>
+        </section>
+
+        <!-- ============ タブ2：デトックス ============ -->
+        <section class="panel" id="panel-detox" aria-label="デトックス">
+          <div class="sound-row">
+            <button class="sound-toggle" id="soundTest" type="button">音を聞いてみる</button>
+            <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="シャッター音をOFFにする">🔊 シャッター音 ON</button>
+          </div>
+          <!-- スタート -->
+          <div id="detoxStart">
+            <p class="lead">バッタリ会ってしまった直後、思い出してドキッとしたときの<strong>応急処置</strong>だよ。1分くらいで終わるから、ゆっくりついてきてね。</p>
+            <div class="card detox-start">
+              <p class="big">今すぐ、少しだけ<br />落ち着こう</p>
+              <p class="small">深呼吸をして、心のシャッターを閉めて、<br />最後におまもり言葉を1つ受け取る流れだよ。</p>
+              <button class="btn" id="detoxBegin" type="button" style="min-height:52px; padding:12px 34px; font-size:1.02rem;">今すぐ落ち着く</button>
+            </div>
+            <p class="mini-note">※ つらさが強いときは、無理に続けなくて大丈夫。途中でやめてもOKだよ。</p>
+          </div>
+
+          <!-- 深呼吸 -->
+          <div id="detoxBreath" hidden>
+            <div class="card breath-wrap">
+              <span class="step-label">STEP 1 ／ 深呼吸</span>
+              <div class="breath-stage">
+                <div class="breath-circle" id="breathCircle"><span id="breathCircleText">吸って</span></div>
+              </div>
+              <p class="breath-guide" id="breathGuide">ゆっくり吸って…</p>
+              <p class="breath-count" id="breathCount"></p>
+              <div class="dots" id="breathDots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="btn-row">
+                <button class="btn sub" id="breathNext" type="button" hidden>次へ（シャッターを閉める）</button>
+                <button class="btn ghost" id="breathSkip" type="button">スキップ</button>
+                <button class="btn ghost" id="breathQuit" type="button">やめる</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- シャッター -->
+          <div id="detoxShutter" hidden>
+            <div class="card">
+              <span class="step-label">STEP 2 ／ 心のシャッター</span>
+              <h2>モヤモヤに、シャッターを閉めよう</h2>
+              <p class="lead" style="margin:0 0 14px;">シャッターを下に引くか、ボタンを押してみて。閉まったら、あの人は「背景」になるよ。</p>
+              <div class="shutter-stage" id="shutterStage">
+                <div class="moya-layer" id="moyaLayer">
+                  <div class="moya-blob" style="width:130px;height:110px;left:12%;top:26%;"></div>
+                  <div class="moya-blob" style="width:100px;height:90px;right:10%;top:44%;animation-delay:1.2s;"></div>
+                  <div class="moya-blob" style="width:80px;height:70px;left:40%;top:14%;animation-delay:2s;"></div>
+                  <span class="moya-label" id="moyaLabel">モヤモヤ…</span>
+                </div>
+                <div class="shutter-panel" id="shutterPanel">
+                  <span class="shutter-handle" id="shutterHandle">▼ 引いて閉める</span>
+                </div>
+              </div>
+              <p class="shutter-msg" id="shutterMsg"></p>
+              <div class="btn-row">
+                <button class="btn sub" id="shutterCloseBtn" type="button">シャッターを閉める</button>
+                <button class="btn" id="shutterNext" type="button" hidden>次へ（言葉を受け取る）</button>
+                <button class="btn ghost" id="shutterQuit" type="button">やめる</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 言葉 -->
+          <div id="detoxPhrase" hidden>
+            <div class="card detox-phrase">
+              <span class="step-label">STEP 3 ／ おまもり言葉</span>
+              <svg style="display:block;margin:2px auto 0;" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#608064" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5-1.2-7-4.6-7-9.5C5 6.5 8 3.5 19 3c.5 11-2.5 15.5-7 18Z"/><path d="M12 21c0-6 2-10 6-13"/></svg>
+              <p class="word" id="detoxWord"></p>
+              <p class="close-line">今日はもう背景でOK。<br />あとは、自分の時間を過ごそうね。</p>
+              <div class="btn-row">
+                <button class="btn sub" id="detoxFavBtn" type="button">この言葉をお気に入りに</button>
+                <button class="btn" id="detoxDone" type="button">おわる</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ タブ3：ワーク ============ -->
+        <section class="panel" id="panel-work" aria-label="実践ワーク">
+          <p class="lead">頭の中のモヤモヤは、書き出すと少し整理できるよ。<strong>「事実」と「まだ確かめられていないこと」</strong>に分けるのがポイント。</p>
+
+          <div class="card">
+            <div class="step-head"><span class="step-num">1</span><h2>今気になっていること</h2></div>
+            <p class="lead" style="margin:0 0 10px;">誰にも見せないから、正直に書いて大丈夫。浮かんだまま、つらつらとどうぞ。</p>
+            <textarea id="workText" rows="3" placeholder="例）今日スーパーで会ったのに、挨拶しても無視された。私、何かしたのかな。ほかのママとは楽しそうに話してた。私だけ避けられてる気がする。"></textarea>
+            <div style="margin-top:14px;">
+              <button class="btn sub wide" id="classifyBtn" type="button" style="min-height:56px;">STEP2へ（文を分ける）</button>
+            </div>
+          </div>
+
+          <div class="card" id="classifyCard" hidden>
+            <div class="step-head"><span class="step-num">2</span><h2>事実と、まだ確かめられていないこと</h2></div>
+            <p class="lead" style="margin:0;">文ごとに自動で分けてみたよ。チップをタップすると切り替えられるよ。</p>
+            <div class="classify-list" id="classifyList"></div>
+            <div class="legend">
+              <span>■ 緑＝事実（実際に起きたこと）</span>
+              <span>■ 黄＝まだ確かめられていないこと</span>
+            </div>
+            <p class="mini-note">※ 簡易的な自動分類です。違うと感じたら自分で直してね。</p>
+          </div>
+
+          <div class="card">
+            <div class="step-head"><span class="step-num">3</span><h2>自分を守るルールを1つ</h2></div>
+            <p class="lead" style="margin:0 0 10px;">次に同じことが起きたときのための、自分のための決めごとだよ。小さいことで大丈夫。</p>
+            <input type="text" id="workRule" placeholder="例）挨拶だけして、すぐその場を離れる／帰ったら好きなドラマを見る" />
+            <div style="margin-top:16px;">
+              <button class="btn wide" id="workSave" type="button" style="min-height:52px;">保存する</button>
+            </div>
+            <p class="mini-note">保存したワークは「記録」タブで日付つきで見返せて、ルールは「メモ」タブにも残るよ。</p>
+          </div>
+        </section>
+
+        <!-- ============ タブ4：記録 ============ -->
+        <section class="panel" id="panel-record" aria-label="記録">
+          <div class="card">
+            <p class="meter-q">今、頭の何%が<br />その人のことで埋まってる？</p>
+            <div class="meter-big"><span class="num" id="meterNum">50</span><span class="unit">%</span></div>
+            <input type="range" id="meterSlider" min="0" max="100" step="1" value="50" aria-label="脳内占有率" />
+            <div class="range-marks"><span>0% すっきり</span><span>50%</span><span>100% いっぱい</span></div>
+            <div style="margin-top:14px;">
+              <button class="btn wide" id="meterSave" type="button" style="min-height:52px;">今日の分を記録する</button>
+            </div>
+            <p class="mini-note">作った人は、頭の中の80%以上がその人のことだった時期から、1%以下まで下がったよ。数字はゆっくりで大丈夫。下がったり戻ったりしながら、少しずつ減っていくよ。</p>
+          </div>
+
+          <div class="card">
+            <h2>脳内占有率のうつりかわり</h2>
+            <div id="compareBox"></div>
+            <div class="chart-wrap" id="chartWrap"></div>
+          </div>
+
+          <div class="card">
+            <h2>ワークの履歴</h2>
+            <div id="workHistory"></div>
+          </div>
+        </section>
+
+        <!-- ============ タブ5：メモ ============ -->
+        <section class="panel" id="panel-memo" aria-label="わたしのお守りメモ">
+          <p class="lead">あなたの味方を集めた場所だよ。つらい日に、ここを開いてね。</p>
+
+          <div class="card">
+            <h2>お気に入りのおまもり言葉</h2>
+            <div id="favList"></div>
+          </div>
+
+          <div class="card">
+            <h2>わたしの自分ルール</h2>
+            <div id="ruleList"></div>
+          </div>
+
+          <div class="card">
+            <h2>自由メモ</h2>
+            <textarea id="freeMemo" rows="6" placeholder="気持ちのメモ、うまくいった距離の取り方、あとで自分に言ってあげたいこと…なんでもどうぞ。"></textarea>
+            <p class="save-state" id="memoState"></p>
+          </div>
+        </section>
+      </main>
+
+      <!-- ============ タブバー ============ -->
+      <nav class="tabbar" aria-label="メニュー">
+        <button type="button" class="active" data-tab="omamori">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5l.8 4h-7.1L9.5 3Z"/><path d="M8.2 7h7.6c.9 2 .4 3.4-.6 4.7-.9 1.2-1.4 2.4-1.4 4 0 1 .2 2 .5 3.3H9.7c.3-1.3.5-2.3.5-3.3 0-1.6-.5-2.8-1.4-4C7.8 10.4 7.3 9 8.2 7Z"/></svg></span>
+          おまもり
+        </button>
+        <button type="button" data-tab="detox">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2"/><path d="M2.5 12.5h14a2.8 2.8 0 1 1-2.7 3.6"/><path d="M3 17h6"/></svg></span>
+          デトックス
+        </button>
+        <button type="button" data-tab="work">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L8 19l-4.2 1.2L5 16 17.5 3.5Z"/><path d="M15 6l3 3"/></svg></span>
+          ワーク
+        </button>
+        <button type="button" data-tab="record">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15.5h16"/><path d="M7 15.5 11 10l3 3.5 4.5-6"/></svg></span>
+          記録
+        </button>
+        <button type="button" data-tab="memo">
+          <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3.5" width="13" height="17" rx="2.5"/><path d="M9 8.5h6M9 12.5h6M9 16.5h3.5"/></svg></span>
+          メモ
+        </button>
+      </nav>
+
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+    <script>
+      "use strict";
+
+      /* ================= データ保存（localStorage + フォールバック） ================= */
+      var PREFIX = "omamori2_";
+      var storageOK = (function () {
+        try {
+          var k = PREFIX + "__test";
+          window.localStorage.setItem(k, "1");
+          window.localStorage.removeItem(k);
+          return true;
+        } catch (e) { return false; }
+      })();
+      var memStore = {};
+      var store = {
+        get: function (key, fallback) {
+          try {
+            if (storageOK) {
+              var raw = window.localStorage.getItem(PREFIX + key);
+              if (raw !== null) return JSON.parse(raw);
+            } else if (Object.prototype.hasOwnProperty.call(memStore, key)) {
+              return memStore[key];
+            }
+          } catch (e) { /* その場限りで動かす */ }
+          return fallback;
+        },
+        set: function (key, value) {
+          try {
+            if (storageOK) {
+              window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
+            } else {
+              memStore[key] = value;
+            }
+          } catch (e) { memStore[key] = value; }
+        }
+      };
+
+      /* ================= おまもり言葉（著者のフレーズ集） ================= */
+      var WORDS = [
+        "気になるものは気になる！！！ 無理に忘れようとしなくても大丈夫。少しずつ、自分の時間を取り戻していこう。",
+        "気になるものは気になる。それだけ傷ついたってこと",
+        "ウジウジする自分は、ダメなんかじゃない",
+        "傷ついたのはこっち。まず自分の味方をする",
+        "分からないことは、本人にしか分からん！",
+        "正解のないクイズは、今日はここまで",
+        "原因より、これからどう過ごすか",
+        "相手の機嫌は、相手のもの",
+        "ほかのママと楽しそうでも、私の価値は変わらない",
+        "合わない人がいるのは当たり前",
+        "ママ友の人数で、人の価値は決まらない",
+        "誰からも好かれなくていい。好かれるために頑張らない",
+        "挨拶した私は、もう十分大人",
+        "あ、知り合いじゃなかったんだな、で終わり",
+        "親は親、子どもは子ども",
+        "脳内メモリは、好きなことのために使う",
+        "思い出してもいい。でも引きずらない",
+        "今日の主役は子ども。私は見に行くだけ",
+        "風のように行って、風のように帰る",
+        "ママ友には期限がある。ずっとは続かない",
+        "子どもとの時間は有限。こっちが大事",
+        "時間だけに任せなくていい。自分で進めていい",
+        "気にしないように頑張らなくていい",
+        "理由が分かっても、楽になるとは限らない",
+        "LINEの見返しは今日で終わり。スマホを置く",
+        "見るとしんどいものは、見ない選択もアリ",
+        "相手のことが気になり始めたら、子どもの顔を見る",
+        "あの人たちと仲がいいのは、相性がいいだけ",
+        "今回は、たまたま合わない人に出会っただけ",
+        "無視されても、私がしたことは間違ってない",
+        "頑張って挨拶を続けなくてもいい",
+        "今日は会釈だけ。それで十分",
+        "子どもの人間関係は、子どもが作っていく",
+        "今の友達関係が、すべてじゃない",
+        "クラス替えも進学もある。環境は変わる",
+        "私にできるのは、家で安心させてあげること",
+        "考えるのは10分だけ。タイマーかけよ",
+        "今は寝る時間。続きは明日考える（考えなくてもいい）",
+        "立ち上がって水を飲む。体を動かすと、頭も動く",
+        "挨拶だけして、サッと帰ればいい",
+        "何かあっても大丈夫。私には帰る場所がある",
+        "今しんどいのは、今の私。先の話は後でいい"
+      ];
+
+      /* ================= ユーティリティ ================= */
+      function $(id) { return document.getElementById(id); }
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function fmtDate(ts) {
+        var d = new Date(ts);
+        return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate());
+      }
+      function fmtDateShort(ts) {
+        var d = new Date(ts);
+        return (d.getMonth() + 1) + "/" + d.getDate();
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.body.classList.add("reduced-motion");
+      }
+
+      /* ================= 今日の日付＆今日のおまもり ================= */
+      var now = new Date();
+      var WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+      $("todayLabel").textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日（" + WEEK[now.getDay()] + "）";
+
+      // ガチャ：その日に回した結果だけを保持し、翌日はまた回せる
+      function todayKey() {
+        return now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+      }
+      var gachaWord = "";
+      var savedGacha = store.get("gacha", null);
+      if (savedGacha && savedGacha.date === todayKey() && typeof savedGacha.word === "string" && WORDS.indexOf(savedGacha.word) !== -1) {
+        gachaWord = savedGacha.word;
+      }
+      function showGachaResult(pop) {
+        if (!gachaWord) { showGachaReady(); return; }
+        $("dailyWord").textContent = gachaWord;
+        $("gachaReady").hidden = true;
+        var result = $("gachaResult");
+        result.hidden = false;
+        if (pop) {
+          result.classList.remove("gacha-result-pop");
+          void result.offsetWidth;
+          result.classList.add("gacha-result-pop");
+        }
+        var detoxCard = $("omamoriDetoxCard");
+        if (detoxCard) detoxCard.hidden = false;
+        refreshFavBtn();
+      }
+      function showGachaReady() {
+        $("gachaReady").hidden = false;
+        $("gachaResult").hidden = true;
+        var detoxCard = $("omamoriDetoxCard");
+        if (detoxCard) detoxCard.hidden = true;
+      }
+
+      /* ================= お気に入り ================= */
+      function getFavs() { return store.get("favs", []); }
+      function isFav(word) { return getFavs().indexOf(word) !== -1; }
+      function toggleFav(word) {
+        var favs = getFavs();
+        var i = favs.indexOf(word);
+        if (i === -1) { favs.push(word); store.set("favs", favs); return true; }
+        favs.splice(i, 1); store.set("favs", favs); return false;
+      }
+      function refreshFavBtn() {
+        if (!gachaWord) return;
+        var saved = isFav(gachaWord);
+        $("favBtn").classList.toggle("saved", saved);
+        $("favBtnLabel").textContent = saved ? "お気に入りに保存済み（タップで外す）" : "お気に入りに保存";
+      }
+      $("favBtn").addEventListener("click", function () {
+        if (!gachaWord) return;
+        var nowFav = toggleFav(gachaWord);
+        refreshFavBtn();
+        renderMemo();
+        toast(nowFav ? "メモに保存したよ" : "お気に入りから外したよ");
+      });
+
+      /* ================= おまもりガチャ ================= */
+      var gachaSpinning = false;
+      $("gachaBtn").addEventListener("click", function () {
+        if (gachaSpinning || gachaWord) { if (gachaWord) showGachaResult(false); return; }
+        gachaSpinning = true;
+        var btn = $("gachaBtn");
+        btn.disabled = true;
+        btn.textContent = "回してるよ…";
+        var machine = $("gachaMachine");
+        machine.classList.add("spinning");
+        var reduceMotion = document.body.classList.contains("reduced-motion");
+        var delay = reduceMotion ? 200 : 1150;
+        setTimeout(function () {
+          machine.classList.remove("spinning");
+          var idx = Math.floor(Math.random() * WORDS.length);
+          gachaWord = WORDS[idx];
+          store.set("gacha", { date: todayKey(), word: gachaWord });
+          gachaSpinning = false;
+          btn.disabled = false;
+          btn.textContent = "ガチャを回す";
+          showGachaResult(true);
+          toast("今日のおまもりが出たよ");
+        }, delay);
+      });
+      if (gachaWord) { showGachaResult(false); } else { showGachaReady(); }
+
+      /* ================= タブ切り替え ================= */
+      var tabBtns = document.querySelectorAll(".tabbar button");
+      function showTab(name) {
+        var panels = document.querySelectorAll(".panel");
+        for (var i = 0; i < panels.length; i++) panels[i].classList.remove("active");
+        $("panel-" + name).classList.add("active");
+        /* 表紙のようなタイトルブロックはおまもりタブだけ。他のタブはコンパクトな頭に戻す */
+        $("appRoot").classList.toggle("is-omamori", name === "omamori");
+        for (var j = 0; j < tabBtns.length; j++) {
+          tabBtns[j].classList.toggle("active", tabBtns[j].getAttribute("data-tab") === name);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (name === "record") { renderRecord(); }
+        if (name === "memo") { renderMemo(); }
+      }
+      for (var tb = 0; tb < tabBtns.length; tb++) {
+        tabBtns[tb].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
+      }
+      var gotoBtns = document.querySelectorAll("[data-goto]");
+      for (var gb = 0; gb < gotoBtns.length; gb++) {
+        gotoBtns[gb].addEventListener("click", function () { showTab(this.getAttribute("data-goto")); });
+      }
+
+      /* ================= シャッター音（Web Audio APIで合成） ================= */
+      var soundOn = store.get("soundOn", true) !== false;
+      var audioCtx = null;
+      function refreshSoundToggle() {
+        var btn = $("soundToggle");
+        if (!btn) return;
+        btn.textContent = soundOn ? "🔊 シャッター音 ON" : "🔇 シャッター音 OFF";
+        btn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        btn.setAttribute("aria-label", soundOn ? "シャッター音をOFFにする" : "シャッター音をONにする");
+      }
+      function ensureAudioContext() {
+        if (!soundOn) return null;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx || audioCtx.state === "closed") audioCtx = new AC();
+          if (audioCtx.state !== "running") {
+            var resumed = audioCtx.resume();
+            if (resumed && typeof resumed.catch === "function") resumed.catch(function () {});
+          }
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+      /* iOS対策：AudioContextは「ユーザーが触った瞬間」の中でしか起こせない。
+         画面のどこをタップしても、その瞬間に起こしておく（キャプチャ段階で先に実行） */
+      document.addEventListener("pointerdown", function () { ensureAudioContext(); }, true);
+      document.addEventListener("touchend", function () { ensureAudioContext(); }, true);
+      document.addEventListener("click", function () { ensureAudioContext(); }, true);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) ensureAudioContext();
+      });
+      /* ---- 音の出口：コンプレッサーで音量を保護する共有チェーン ---- */
+      var noiseBufferCache = null;
+      var outputMaster = null;
+      function getNoiseBuffer(ctx) {
+        if (noiseBufferCache && noiseBufferCache.sampleRate === ctx.sampleRate) return noiseBufferCache;
+        var len = Math.max(1, Math.floor(ctx.sampleRate * 0.5));
+        var buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        noiseBufferCache = buffer;
+        return buffer;
+      }
+      function getOutput(ctx) {
+        if (outputMaster && outputMaster.context === ctx) return outputMaster;
+        var master = ctx.createGain();
+        master.gain.value = 1;
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 8;
+        master.connect(comp);
+        comp.connect(ctx.destination);
+        outputMaster = master;
+        return master;
+      }
+      /* ティック音：2.5〜4kHz帯の短いノイズバースト。周波数に小さな揺らぎを付け、
+         速く減衰させる。進行度に連動して連続すると「ガラガラ」と聞こえる粒度。 */
+      function scheduleTick(ctx, master, start, peak) {
+        var src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+        src.playbackRate.value = 0.92 + Math.random() * 0.22;
+        var f = ctx.createBiquadFilter();
+        f.type = "bandpass";
+        var base = 2500 + Math.random() * 1500; /* 2.5〜4.0kHz */
+        f.frequency.setValueAtTime(base, start);
+        f.frequency.exponentialRampToValueAtTime(base * (0.92 + Math.random() * 0.16), start + 0.03);
+        f.Q.value = 3.2 + Math.random() * 1.6;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(peak, start + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
+        src.connect(f);
+        f.connect(g);
+        g.connect(master);
+        src.start(start, Math.random() * 0.3, 0.09);
+        src.stop(start + 0.1);
+      }
+      function playTick(peak) {
+        if (!soundOn) return;
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        try { scheduleTick(ctx, getOutput(ctx), ctx.currentTime + 0.01, peak || 0.3); } catch (e) {}
+      }
+      /* 「カタン」：丸い低音ノックは使わない。鋭い金属音で作る。
+         ＝ハイパスのノイズバースト＋金属の非整数倍音（1.8k/2.7k/3.9kHz、減衰約0.1秒）
+         ＋控えめな低音の響き。 */
+      function scheduleKatan(ctx, master, start) {
+        /* 1) 打撃のノイズ（ハイパス） */
+        var src = ctx.createBufferSource();
+        src.buffer = getNoiseBuffer(ctx);
+        src.playbackRate.value = 1 + Math.random() * 0.1;
+        var hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 1700;
+        var ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, start);
+        ng.gain.exponentialRampToValueAtTime(0.55, start + 0.003);
+        ng.gain.exponentialRampToValueAtTime(0.0001, start + 0.05);
+        src.connect(hp);
+        hp.connect(ng);
+        ng.connect(master);
+        src.start(start, Math.random() * 0.3, 0.08);
+        src.stop(start + 0.09);
+        /* 2) 金属の倍音：非整数倍音を短く鳴らす */
+        var partials = [
+          { freq: 1830, peak: 0.30 },
+          { freq: 2710, peak: 0.23 },
+          { freq: 3940, peak: 0.16 }
+        ];
+        for (var i = 0; i < partials.length; i++) {
+          var osc = ctx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = partials[i].freq + (Math.random() * 30 - 15);
+          var og = ctx.createGain();
+          og.gain.setValueAtTime(0.0001, start);
+          og.gain.exponentialRampToValueAtTime(partials[i].peak, start + 0.003);
+          og.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+          osc.connect(og);
+          og.connect(master);
+          osc.start(start);
+          osc.stop(start + 0.13);
+        }
+        /* 3) 控えめな低音の響き（主体にしない） */
+        var low = ctx.createOscillator();
+        low.type = "sine";
+        low.frequency.setValueAtTime(190, start);
+        low.frequency.exponentialRampToValueAtTime(95, start + 0.07);
+        var lg = ctx.createGain();
+        lg.gain.setValueAtTime(0.0001, start);
+        lg.gain.exponentialRampToValueAtTime(0.16, start + 0.006);
+        lg.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
+        low.connect(lg);
+        lg.connect(master);
+        low.start(start);
+        low.stop(start + 0.1);
+        /* 4) はね返りの小さな「カチャッ」を少し遅らせる */
+        scheduleTick(ctx, master, start + 0.055, 0.14);
+      }
+      function playKatan() {
+        if (!soundOn) return;
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        try { scheduleKatan(ctx, getOutput(ctx), ctx.currentTime + 0.01); } catch (e) {}
+      }
+      /* ---- 摺動ノイズ：移動中だけ薄く重ねる（バンドパス、音量は進行速度で変わる） ---- */
+      var slideNodes = null;
+      var slideStopTimer = null;
+      function updateSlideNoise(velocity) {
+        if (!soundOn) return;
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          var t = ctx.currentTime;
+          if (!slideNodes) {
+            var src = ctx.createBufferSource();
+            src.buffer = getNoiseBuffer(ctx);
+            src.loop = true;
+            var f = ctx.createBiquadFilter();
+            f.type = "bandpass";
+            f.Q.value = 0.9;
+            f.frequency.value = 2100;
+            var g = ctx.createGain();
+            g.gain.value = 0.0001;
+            src.connect(f);
+            f.connect(g);
+            g.connect(getOutput(ctx));
+            src.start(t, Math.random() * 0.3);
+            slideNodes = { src: src, filter: f, gain: g };
+          }
+          var v = Math.min(2.2, Math.abs(velocity) || 0);
+          var target = 0.035 + v * 0.05; /* 薄く：最大でも0.15程度 */
+          if (target > 0.15) target = 0.15;
+          slideNodes.gain.gain.setTargetAtTime(target, t, 0.03);
+          slideNodes.filter.frequency.setTargetAtTime(1700 + v * 450, t, 0.05);
+          if (slideStopTimer) clearTimeout(slideStopTimer);
+          slideStopTimer = setTimeout(stopSlideNoise, 150);
+        } catch (e) {}
+      }
+      function stopSlideNoise() {
+        if (slideStopTimer) { clearTimeout(slideStopTimer); slideStopTimer = null; }
+        if (!slideNodes || !audioCtx) { slideNodes = null; return; }
+        try {
+          var nodes = slideNodes;
+          slideNodes = null;
+          var t = audioCtx.currentTime;
+          nodes.gain.gain.setTargetAtTime(0.0001, t, 0.025);
+          setTimeout(function () { try { nodes.src.stop(); } catch (e) {} }, 140);
+        } catch (e) { slideNodes = null; }
+      }
+      /* 試聴＆互換用：instant=true は「カタン」だけ、false は自動で閉める
+         全シーケンス（ガラガラ→カタン、約0.9秒）。ティックの間隔は、
+         自動アニメーションのイージングで進行度が6%進むタイミングに合わせる。 */
+      function playShutterSound(instant) {
+        if (!soundOn) return;
+        var ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          var master = getOutput(ctx);
+          var t = ctx.currentTime + 0.03;
+          if (instant) { scheduleKatan(ctx, master, t); return; }
+          var START = 0.18, DUR = 0.9;
+          /* 摺動ノイズ（約0.85秒） */
+          var src = ctx.createBufferSource();
+          src.buffer = getNoiseBuffer(ctx);
+          src.loop = true;
+          var f = ctx.createBiquadFilter();
+          f.type = "bandpass";
+          f.Q.value = 0.9;
+          f.frequency.setValueAtTime(2400, t);
+          f.frequency.exponentialRampToValueAtTime(1750, t + DUR);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.09, t + 0.07);
+          g.gain.setValueAtTime(0.09, t + DUR - 0.16);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + DUR - 0.02);
+          src.connect(f);
+          f.connect(g);
+          g.connect(master);
+          src.start(t, 0.12, DUR);
+          src.stop(t + DUR + 0.02);
+          /* ガラガラ：進行度6%ごとのティック */
+          for (var r = START + 0.06; r < 1; r += 0.06) {
+            var frac = (r - START) / (1 - START);
+            var p = 1 - Math.cbrt(1 - frac); /* easeOutCubicの逆関数 */
+            scheduleTick(ctx, master, t + p * (DUR - 0.06), 0.3);
+          }
+          /* カタン */
+          scheduleKatan(ctx, master, t + DUR);
+        } catch (e) { /* 音が出なくても演出は続ける */ }
+      }
+      $("soundToggle").addEventListener("click", function () {
+        soundOn = !soundOn;
+        store.set("soundOn", soundOn);
+        refreshSoundToggle();
+        /* ONにした瞬間（＝タップの中）で試し鳴らしする。これが一番確実に鳴る経路 */
+        if (soundOn) playShutterSound(false);
+      });
+      $("soundTest").addEventListener("click", function () {
+        if (!soundOn) {
+          soundOn = true;
+          store.set("soundOn", soundOn);
+          refreshSoundToggle();
+        }
+        playShutterSound(false);
+      });
+      refreshSoundToggle();
+
+      /* ================= デトックス ================= */
+      var breathTimers = [];
+      function clearBreathTimers() {
+        for (var i = 0; i < breathTimers.length; i++) clearTimeout(breathTimers[i]);
+        breathTimers = [];
+      }
+      function detoxShow(stepId) {
+        var ids = ["detoxStart", "detoxBreath", "detoxShutter", "detoxPhrase"];
+        for (var i = 0; i < ids.length; i++) $(ids[i]).hidden = ids[i] !== stepId;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function detoxReset() {
+        clearBreathTimers();
+        $("breathCircle").classList.remove("in");
+        detoxShow("detoxStart");
+      }
+      $("detoxBegin").addEventListener("click", function () {
+        ensureAudioContext();
+        detoxShow("detoxBreath");
+        startBreathing();
+      });
+      $("breathQuit").addEventListener("click", detoxReset);
+      $("shutterQuit").addEventListener("click", detoxReset);
+
+      var BREATH_CYCLES = 3;
+      function startBreathing() {
+        clearBreathTimers();
+        var circle = $("breathCircle");
+        var circleText = $("breathCircleText");
+        var guide = $("breathGuide");
+        var count = $("breathCount");
+        var dots = $("breathDots").children;
+        var nextBtn = $("breathNext");
+        nextBtn.hidden = true;
+        for (var d = 0; d < dots.length; d++) dots[d].classList.remove("done");
+        circle.classList.remove("in");
+        guide.textContent = "楽な姿勢で、肩の力を抜いてね";
+        count.textContent = "";
+
+        var cycle = 0;
+        function doInhale() {
+          if (cycle >= BREATH_CYCLES) { finishBreath(); return; }
+          circleText.textContent = "吸って";
+          guide.textContent = "ゆっくり吸って…（4秒）";
+          count.textContent = (cycle + 1) + "回目 ／ " + BREATH_CYCLES + "回";
+          // いったん縮めてから広げることでトランジションを確実に効かせる
+          circle.classList.remove("in");
+          void circle.offsetWidth;
+          breathTimers.push(setTimeout(function () { circle.classList.add("in"); }, 60));
+          breathTimers.push(setTimeout(doExhale, 4000));
+        }
+        function doExhale() {
+          circleText.textContent = "吐いて";
+          guide.textContent = "ふーっと、長く吐いて…（4秒）";
+          circle.classList.remove("in");
+          if (cycle < dots.length) dots[cycle].classList.add("done");
+          cycle++;
+          breathTimers.push(setTimeout(doInhale, 4000));
+        }
+        function finishBreath() {
+          circleText.textContent = "◎";
+          guide.textContent = "よくできました。その調子だよ";
+          count.textContent = "次は、心のシャッターを閉めよう";
+          nextBtn.hidden = false;
+        }
+        breathTimers.push(setTimeout(doInhale, 500));
+      }
+      function goShutter() {
+        clearBreathTimers();
+        resetShutter();
+        detoxShow("detoxShutter");
+      }
+      $("breathSkip").addEventListener("click", goShutter);
+      $("breathNext").addEventListener("click", goShutter);
+
+      /* ---- 心のシャッター ---- */
+      var shutterRatio = 0.18; // 初期は少しだけ開いている
+      var shutterDone = false;
+      var shutterAnim = null;
+      /* 進行度連動の音：ティックを鳴らした最後の進行度と、速度計算用の前回値 */
+      var lastTickRatio = shutterRatio;
+      var lastMoveRatio = shutterRatio;
+      var lastMoveTime = 0;
+      /* 進行度が6%進むたびにティックを鳴らし、移動中は速度に応じた
+         摺動ノイズを重ねる。ドラッグでも自動アニメーションでも同じ経路。 */
+      function handleShutterProgress() {
+        var nowMs = (window.performance && performance.now) ? performance.now() : Date.now();
+        var velocity = 0;
+        if (lastMoveTime) {
+          var dt = (nowMs - lastMoveTime) / 1000;
+          if (dt > 0.005) velocity = (shutterRatio - lastMoveRatio) / dt;
+        }
+        lastMoveRatio = shutterRatio;
+        lastMoveTime = nowMs;
+        if (Math.abs(shutterRatio - lastTickRatio) >= 0.06) {
+          lastTickRatio = shutterRatio;
+          playTick(0.3);
+        }
+        if (Math.abs(velocity) > 0.03) updateSlideNoise(velocity);
+      }
+      function applyShutter() {
+        $("shutterPanel").style.height = (shutterRatio * 100) + "%";
+        $("moyaLayer").style.opacity = String(1 - shutterRatio * 0.85);
+        $("shutterHandle").textContent = shutterDone ? "閉まったよ" : "▼ 引いて閉める";
+      }
+      function resetShutter() {
+        if (shutterAnim) { cancelAnimationFrame(shutterAnim); shutterAnim = null; }
+        stopSlideNoise();
+        shutterRatio = 0.18;
+        shutterDone = false;
+        lastTickRatio = shutterRatio;
+        lastMoveRatio = shutterRatio;
+        lastMoveTime = 0;
+        $("shutterMsg").textContent = "";
+        $("moyaLabel").textContent = "モヤモヤ…";
+        $("shutterNext").hidden = true;
+        $("shutterCloseBtn").hidden = false;
+        applyShutter();
+      }
+      function completeShutter() {
+        if (shutterDone) return;
+        shutterDone = true;
+        shutterRatio = 1;
+        applyShutter();
+        $("moyaLabel").textContent = "背景になった…";
+        $("shutterMsg").textContent = "シャッターが閉まったよ。あの人は、もう背景だね";
+        $("shutterCloseBtn").hidden = true;
+        $("shutterNext").hidden = false;
+        /* 閉まりきった瞬間：摺動ノイズを止めて、金属の「カタン」を1回だけ鳴らす
+           （shutterDoneガードで二重に鳴らない） */
+        stopSlideNoise();
+        playKatan();
+      }
+      function animateShutterTo(target) {
+        if (shutterAnim) cancelAnimationFrame(shutterAnim);
+        /* 音は固定スケジュールでは鳴らさない。各フレームの進行度に連動して
+           handleShutterProgress がティックと摺動ノイズを鳴らす */
+        var start = shutterRatio;
+        var startTime = null;
+        var DURATION = 900;
+        function step(ts) {
+          if (!startTime) startTime = ts;
+          var p = Math.min(1, (ts - startTime) / DURATION);
+          var eased = 1 - Math.pow(1 - p, 3);
+          shutterRatio = start + (target - start) * eased;
+          applyShutter();
+          if (target === 1) handleShutterProgress();
+          if (p < 1) { shutterAnim = requestAnimationFrame(step); }
+          else { shutterAnim = null; if (target === 1) completeShutter(); }
+        }
+        shutterAnim = requestAnimationFrame(step);
+      }
+      $("shutterCloseBtn").addEventListener("click", function () { ensureAudioContext(); animateShutterTo(1); });
+
+      var dragState = null;
+      var stage = $("shutterStage");
+      stage.addEventListener("pointerdown", function (e) {
+        if (shutterDone) return;
+        ensureAudioContext();
+        if (shutterAnim) { cancelAnimationFrame(shutterAnim); shutterAnim = null; }
+        dragState = { y: e.clientY, ratio: shutterRatio };
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      stage.addEventListener("pointermove", function (e) {
+        if (!dragState || shutterDone) return;
+        var h = stage.getBoundingClientRect().height || 250;
+        shutterRatio = Math.max(0.05, Math.min(1, dragState.ratio + (e.clientY - dragState.y) / h));
+        applyShutter();
+        handleShutterProgress();
+        if (shutterRatio >= 1) {
+          dragState = null;
+          completeShutter();
+        }
+      });
+      function endDrag() {
+        if (!dragState) return;
+        dragState = null;
+        if (shutterRatio >= 0.92 && !shutterDone) { animateShutterTo(1); }
+        else if (shutterRatio >= 0.55) {
+          $("shutterMsg").textContent = "あと少し。そのまま下まで引いてみて";
+        }
+      }
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      /* ---- 締めの言葉 ---- */
+      var detoxWord = "";
+      $("shutterNext").addEventListener("click", function () {
+        detoxWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+        $("detoxWord").textContent = detoxWord;
+        $("detoxFavBtn").textContent = isFav(detoxWord) ? "お気に入りに保存済み" : "この言葉をお気に入りに";
+        detoxShow("detoxPhrase");
+      });
+      $("detoxFavBtn").addEventListener("click", function () {
+        if (!detoxWord) return;
+        var nowFav = toggleFav(detoxWord);
+        this.textContent = nowFav ? "お気に入りに保存済み" : "この言葉をお気に入りに";
+        if (detoxWord === gachaWord) refreshFavBtn();
+        renderMemo();
+        toast(nowFav ? "メモに保存したよ" : "お気に入りから外したよ");
+      });
+      $("detoxDone").addEventListener("click", function () {
+        detoxReset();
+        toast("おつかれさま。今日はもう背景でOKだよ");
+      });
+
+      /* ================= ワーク ================= */
+      var UNSURE_KEYWORDS = ["かも", "気がする", "はず", "どうせ", "絶対", "きっと",
+        "思われている", "に違いない", "かもしれない", "たぶん", "だろう", "と思う", "ような気がする"];
+      var currentSentences = []; // {text, type: 'fact' | 'unsure'}
+
+      function splitSentences(text) {
+        var parts = text.replace(/\r\n/g, "\n").split("\n");
+        var out = [];
+        for (var i = 0; i < parts.length; i++) {
+          var line = parts[i];
+          var matches = line.match(/[^。！？!?\n]+[。！？!?]?/g);
+          if (!matches) continue;
+          for (var j = 0; j < matches.length; j++) {
+            var s = matches[j].trim();
+            if (s) out.push(s);
+          }
+        }
+        return out;
+      }
+      function classify(sentence) {
+        for (var i = 0; i < UNSURE_KEYWORDS.length; i++) {
+          if (sentence.indexOf(UNSURE_KEYWORDS[i]) !== -1) return "unsure";
+        }
+        return "fact";
+      }
+      function renderClassify() {
+        var list = $("classifyList");
+        list.innerHTML = "";
+        currentSentences.forEach(function (item, idx) {
+          var row = document.createElement("div");
+          row.className = "sentence-row";
+          var p = document.createElement("p");
+          p.textContent = item.text;
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip " + item.type;
+          chip.textContent = item.type === "fact" ? "事実" : "まだ確かめられて\nいないこと";
+          chip.setAttribute("aria-label", "分類を切り替える");
+          chip.addEventListener("click", function () {
+            currentSentences[idx].type = currentSentences[idx].type === "fact" ? "unsure" : "fact";
+            renderClassify();
+          });
+          row.appendChild(p);
+          row.appendChild(chip);
+          list.appendChild(row);
+        });
+      }
+      $("classifyBtn").addEventListener("click", function () {
+        var text = $("workText").value.trim();
+        if (!text) { toast("まずはSTEP1に、気になっていることを書いてみてね"); $("workText").focus(); return; }
+        var sents = splitSentences(text);
+        if (!sents.length) { toast("文章が読み取れなかったよ。もう一度書いてみてね"); return; }
+        currentSentences = sents.map(function (s) { return { text: s, type: classify(s) }; });
+        $("classifyCard").hidden = false;
+        renderClassify();
+        $("classifyCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      function getWorks() { return store.get("works", []); }
+      $("workSave").addEventListener("click", function () {
+        var text = $("workText").value.trim();
+        var rule = $("workRule").value.trim();
+        if (!text && !rule) { toast("書いた内容か、ルールのどちらかを入れてから保存してね"); return; }
+        if (text && currentSentences.length === 0) {
+          var sents = splitSentences(text);
+          currentSentences = sents.map(function (s) { return { text: s, type: classify(s) }; });
+        }
+        var works = getWorks();
+        works.push({
+          ts: Date.now(),
+          text: text,
+          sentences: currentSentences.slice(),
+          rule: rule
+        });
+        store.set("works", works);
+        $("workText").value = "";
+        $("workRule").value = "";
+        currentSentences = [];
+        $("classifyCard").hidden = true;
+        $("classifyList").innerHTML = "";
+        renderRecord();
+        renderMemo();
+        toast("保存したよ。「記録」タブで見返せるよ");
+      });
+
+      /* ================= 記録：脳内占有率 ================= */
+      function getMeter() { return store.get("meter", []); }
+      var slider = $("meterSlider");
+      slider.addEventListener("input", function () { $("meterNum").textContent = slider.value; });
+      $("meterSave").addEventListener("click", function () {
+        var entries = getMeter();
+        entries.push({ ts: Date.now(), v: Number(slider.value) });
+        store.set("meter", entries);
+        renderRecord();
+        toast("記録したよ：" + slider.value + "%");
+      });
+
+      function buildChart(entries) {
+        var wrap = $("chartWrap");
+        if (entries.length === 0) {
+          wrap.innerHTML = '<p class="empty">まだ記録がないよ。<br />今日の分から、始めてみよう。</p>';
+          return;
+        }
+        var W = 320, H = 190, PL = 30, PR = 12, PT = 14, PB = 26;
+        var iw = W - PL - PR, ih = H - PT - PB;
+        function x(i) { return entries.length === 1 ? PL + iw / 2 : PL + (iw * i) / (entries.length - 1); }
+        function y(v) { return PT + ih * (1 - v / 100); }
+        var svg = "";
+        // グリッド＆軸ラベル
+        [0, 50, 100].forEach(function (g) {
+          svg += '<line x1="' + PL + '" y1="' + y(g) + '" x2="' + (W - PR) + '" y2="' + y(g) + '" stroke="var(--line)" stroke-width="1" stroke-dasharray="' + (g === 0 ? "0" : "3 4") + '"/>';
+          svg += '<text x="' + (PL - 5) + '" y="' + (y(g) + 4) + '" font-size="9" fill="var(--ink-soft)" text-anchor="end" font-weight="700">' + g + '</text>';
+        });
+        // エリア＋折れ線
+        if (entries.length > 1) {
+          var pts = entries.map(function (e, i) { return x(i).toFixed(1) + "," + y(e.v).toFixed(1); }).join(" ");
+          svg += '<polygon points="' + PL + "," + y(0) + " " + pts + " " + x(entries.length - 1) + "," + y(0) + '" fill="var(--sage)" opacity="0.12"/>';
+          svg += '<polyline points="' + pts + '" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        }
+        entries.forEach(function (e, i) {
+          svg += '<circle cx="' + x(i) + '" cy="' + y(e.v) + '" r="4" fill="var(--card)" stroke="var(--sage)" stroke-width="2.5"/>';
+        });
+        // 日付ラベル（最初と最後）
+        svg += '<text x="' + x(0) + '" y="' + (H - 8) + '" font-size="9.5" fill="var(--ink-soft)" text-anchor="middle" font-weight="700">' + fmtDateShort(entries[0].ts) + '</text>';
+        if (entries.length > 1) {
+          svg += '<text x="' + x(entries.length - 1) + '" y="' + (H - 8) + '" font-size="9.5" fill="var(--ink-soft)" text-anchor="middle" font-weight="700">' + fmtDateShort(entries[entries.length - 1].ts) + '</text>';
+        }
+        // 最新値のラベル
+        var last = entries[entries.length - 1];
+        svg += '<text x="' + x(entries.length - 1) + '" y="' + Math.max(11, y(last.v) - 9) + '" font-size="11" fill="var(--sage-dark)" text-anchor="middle" font-weight="900">' + last.v + '%</text>';
+        wrap.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="脳内占有率の推移グラフ">' + svg + "</svg>";
+      }
+
+      function renderRecord() {
+        var entries = getMeter().slice().sort(function (a, b) { return a.ts - b.ts; });
+        var box = $("compareBox");
+        if (entries.length === 0) {
+          box.innerHTML = "";
+        } else if (entries.length === 1) {
+          box.innerHTML = '<p class="compare">最初の記録 ' + entries[0].v + '%<br /><span style="font-size:0.82rem; color:var(--ink-soft);">記録が増えると、ここに変化が出るよ</span></p>';
+        } else {
+          var first = entries[0], latest = entries[entries.length - 1];
+          var diff = latest.v - first.v;
+          var diffHtml = diff < 0
+            ? '<span class="down">' + diff + '%（減ってるよ、その調子）</span>'
+            : (diff > 0 ? "+" + diff + "%（そういう時期もあるよ）" : "±0%（キープ中）");
+          box.innerHTML = '<p class="compare">最初の記録 ' + first.v + '% → 最新 ' + latest.v + '%<br />' + diffHtml + "</p>";
+        }
+        buildChart(entries);
+
+        // ワーク履歴
+        var works = getWorks().slice().sort(function (a, b) { return b.ts - a.ts; });
+        var hist = $("workHistory");
+        hist.innerHTML = "";
+        if (works.length === 0) {
+          hist.innerHTML = '<p class="empty">まだワークの記録がないよ。<br />「ワーク」タブで書き出すと、ここに残るよ。</p>';
+          return;
+        }
+        works.forEach(function (w) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.className = "history-item";
+          var preview = w.text ? w.text : "（ルールのみ保存）";
+          var detail = "";
+          if (w.sentences && w.sentences.length) {
+            detail += w.sentences.map(function (s) {
+              var tag = s.type === "fact"
+                ? '<span class="tag fact">事実</span>'
+                : '<span class="tag unsure">まだ確かめられていない</span>';
+              return '<p class="s-line">' + tag + esc(s.text) + "</p>";
+            }).join("");
+          } else if (w.text) {
+            detail += '<p class="s-line">' + esc(w.text) + "</p>";
+          }
+          if (w.rule) {
+            detail += '<div class="rule-box"><small>自分を守るルール</small>' + esc(w.rule) + "</div>";
+          }
+          item.innerHTML =
+            '<span class="date">' + fmtDate(w.ts) + '</span>' +
+            '<span class="preview">' + esc(preview) + "</span>" +
+            '<span class="history-detail">' + detail + "</span>";
+          item.addEventListener("click", function () { item.classList.toggle("open"); });
+          hist.appendChild(item);
+        });
+      }
+
+      /* ================= メモ ================= */
+      function renderMemo() {
+        // お気に入り言葉
+        var favs = getFavs();
+        var favList = $("favList");
+        favList.innerHTML = "";
+        if (favs.length === 0) {
+          favList.innerHTML = '<p class="empty">まだお気に入りがないよ。<br />「おまもり」タブで、心に残った言葉を残しておいてね。</p>';
+        } else {
+          favs.forEach(function (word) {
+            var row = document.createElement("div");
+            row.className = "fav-item";
+            var p = document.createElement("p");
+            p.textContent = word;
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "del-btn";
+            del.textContent = "×";
+            del.setAttribute("aria-label", "この言葉をお気に入りから削除");
+            del.addEventListener("click", function () {
+              var list = getFavs();
+              var i = list.indexOf(word);
+              if (i !== -1) { list.splice(i, 1); store.set("favs", list); }
+              if (word === gachaWord) refreshFavBtn();
+              renderMemo();
+              toast("お気に入りから外したよ");
+            });
+            row.appendChild(p);
+            row.appendChild(del);
+            favList.appendChild(row);
+          });
+        }
+        // 自分ルール
+        var works = getWorks().slice().sort(function (a, b) { return b.ts - a.ts; });
+        var rules = works.filter(function (w) { return w.rule; });
+        var ruleList = $("ruleList");
+        ruleList.innerHTML = "";
+        if (rules.length === 0) {
+          ruleList.innerHTML = '<p class="empty">まだルールがないよ。<br />「ワーク」タブのSTEP3で決めると、ここに集まるよ。</p>';
+        } else {
+          rules.forEach(function (w) {
+            var row = document.createElement("div");
+            row.className = "rule-item";
+            row.innerHTML = "<p>" + esc(w.rule) + '<span class="from">' + fmtDate(w.ts) + " のワークで決めたルール</span></p>";
+            ruleList.appendChild(row);
+          });
+        }
+      }
+
+      // 自由メモ（自動保存）
+      var memoArea = $("freeMemo");
+      memoArea.value = store.get("freememo", "");
+      var memoStateTimer = null;
+      memoArea.addEventListener("input", function () {
+        store.set("freememo", memoArea.value);
+        $("memoState").textContent = "保存したよ";
+        if (memoStateTimer) clearTimeout(memoStateTimer);
+        memoStateTimer = setTimeout(function () { $("memoState").textContent = ""; }, 2000);
+      });
+
+      /* ================= 初期表示 ================= */
+      renderRecord();
+      renderMemo();
+    </script>
+  </body>
+</html>
